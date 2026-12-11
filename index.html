@@ -23,7 +23,7 @@
   </main>
   <script>
     const salt = "y9Xj5aUoAj9FObB7P56ZhA==";
-    const pageNonce = "wrWTGM8asdSqzuxT";
+    const pageNonce = "6wcYW+9FiYX12ATC";
     const songNonce = "HUkwfDkIq72ycOsz";
     const proofNonce = "fbPa+4FNBZcvzBPW";
     const iterations = 310000;
@@ -54,10 +54,16 @@
         catch { throw new Error("password"); }
         if (decoder.decode(proof) !== "monthsary-password-proof-v1") throw new Error("password");
         status.textContent = "Opening your matcha date…";
-        const page = await decryptFile("content-v9.bin",pageNonce,key);
+        const page = await decryptFile("content-v10.bin",pageNonce,key);
         document.open();
         document.write(decoder.decode(page));
         document.close();
+        for (const inertScript of Array.from(document.scripts)) {
+          const activeScript = document.createElement("script");
+          for (const attribute of Array.from(inertScript.attributes)) activeScript.setAttribute(attribute.name, attribute.value);
+          activeScript.textContent = inertScript.textContent;
+          inertScript.replaceWith(activeScript);
+        }
         decryptFile("song.bin",songNonce,key)
           .then(buffer => URL.createObjectURL(new Blob([buffer],{type:"video/mp4"})))
           .then(url => {
