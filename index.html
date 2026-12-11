@@ -23,7 +23,7 @@
   </main>
   <script>
     const salt = "y9Xj5aUoAj9FObB7P56ZhA==";
-    const pageNonce = "aTx85fqB7slmchch";
+    const pageNonce = "toJj0kS01Oj0or0Z";
     const songNonce = "HUkwfDkIq72ycOsz";
     const proofNonce = "fbPa+4FNBZcvzBPW";
     const iterations = 310000;
@@ -54,25 +54,25 @@
         catch { throw new Error("password"); }
         if (decoder.decode(proof) !== "monthsary-password-proof-v1") throw new Error("password");
         status.textContent = "Opening your matcha date…";
-        const page = await decryptFile("content-v11.bin",pageNonce,key);
-        const matchaFrame = document.createElement("iframe");
-        matchaFrame.title = "Our little matcha date";
-        matchaFrame.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#fff";
-        document.body.replaceChildren(matchaFrame);
+        const page = await decryptFile("content-v12.bin",pageNonce,key);
+        const parsedPage = new DOMParser().parseFromString(decoder.decode(page), "text/html");
+        document.documentElement.replaceWith(parsedPage.documentElement);
+        for (const inertScript of Array.from(document.scripts)) {
+          const activeScript = document.createElement("script");
+          for (const attribute of Array.from(inertScript.attributes)) activeScript.setAttribute(attribute.name, attribute.value);
+          activeScript.textContent = inertScript.textContent;
+          inertScript.replaceWith(activeScript);
+        }
         let privateSongURL = "";
         const attachPrivateSong = () => {
-          if (!privateSongURL || !matchaFrame.contentWindow) return;
-          const setter = matchaFrame.contentWindow.__setMatchaPrivateSong;
-          if (typeof setter === "function") setter(privateSongURL);
-        };
-        matchaFrame.addEventListener("load", attachPrivateSong);
-        matchaFrame.srcdoc = decoder.decode(page);        decryptFile("song.bin",songNonce,key)
+          if (privateSongURL && typeof window.__setMatchaPrivateSong === "function") window.__setMatchaPrivateSong(privateSongURL);
+        };        decryptFile("song.bin",songNonce,key)
           .then(buffer => URL.createObjectURL(new Blob([buffer],{type:"video/mp4"})))
           .then(url => {
             privateSongURL = url;
             attachPrivateSong();
           })
-          .catch(() => matchaFrame.contentWindow?.tell && matchaFrame.contentWindow.tell("Your song couldn't load yet. Check your connection and refresh ♡"));
+          .catch(() => window.tell && window.tell("Your song couldn't load yet. Check your connection and refresh ♡"));
       } catch (error) {
         button.disabled = false;
         status.textContent = error.message === "password" ? "That password didn’t match. Try again, baby. ♡" : error.message === "secure-context" ? "Open this page from its secure website link to unlock it." : "Couldn’t open it just now. Check the password and connection, then try again.";
