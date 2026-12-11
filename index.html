@@ -23,7 +23,7 @@
   </main>
   <script>
     const salt = "y9Xj5aUoAj9FObB7P56ZhA==";
-    const pageNonce = "Ysa4rF03Hem9oZ1H";
+    const pageNonce = "SQSramyzQIWNJIIo";
     const songNonce = "HUkwfDkIq72ycOsz";
     const proofNonce = "fbPa+4FNBZcvzBPW";
     const iterations = 310000;
@@ -54,7 +54,7 @@
         catch { throw new Error("password"); }
         if (decoder.decode(proof) !== "monthsary-password-proof-v1") throw new Error("password");
         status.textContent = "Opening your matcha date…";
-        const page = await decryptFile("content-v4.bin",pageNonce,key);
+        const page = await decryptFile("content-v7.bin",pageNonce,key);
         document.open();
         document.write(decoder.decode(page));
         document.close();
