@@ -23,7 +23,7 @@
   </main>
   <script>
     const salt = "y9Xj5aUoAj9FObB7P56ZhA==";
-    const pageNonce = "toJj0kS01Oj0or0Z";
+    const pageNonce = "l4WIVO8bp6TDL8wL";
     const songNonce = "HUkwfDkIq72ycOsz";
     const proofNonce = "fbPa+4FNBZcvzBPW";
     const iterations = 310000;
@@ -54,19 +54,47 @@
         catch { throw new Error("password"); }
         if (decoder.decode(proof) !== "monthsary-password-proof-v1") throw new Error("password");
         status.textContent = "Opening your matcha date…";
-        const page = await decryptFile("content-v12.bin",pageNonce,key);
+        const page = await decryptFile("content-v13.bin",pageNonce,key);
         const parsedPage = new DOMParser().parseFromString(decoder.decode(page), "text/html");
-        document.documentElement.replaceWith(parsedPage.documentElement);
-        for (const inertScript of Array.from(document.scripts)) {
+        document.title = parsedPage.title || document.title;
+        const tagApprovedScripts = node => {
+          if (node.nodeType !== 1) return;
+          if (node.tagName === "SCRIPT") node.setAttribute("data-matcha-approved-script", "1");
+          node.querySelectorAll?.("script").forEach(script => script.setAttribute("data-matcha-approved-script", "1"));
+        };
+        for (const headChild of Array.from(parsedPage.head.children)) {
+          if (headChild.tagName === "TITLE" || (headChild.tagName === "META" && headChild.hasAttribute("charset"))) continue;
+          const importedHead = document.importNode(headChild, true);
+          tagApprovedScripts(importedHead);
+          document.head.appendChild(importedHead);
+        }
+        const appRoot = document.createElement("div");
+        appRoot.id = "approved-monthsary-page";
+        appRoot.style.cssText = "position:fixed;inset:0;z-index:2147483647;overflow:auto;background:#fff8f5";
+        document.body.className = parsedPage.body.className;
+        document.body.style.cssText = parsedPage.body.style.cssText;
+        for (const oldChild of Array.from(document.body.children)) {
+          if (oldChild !== appRoot && oldChild.tagName !== "SCRIPT") { oldChild.hidden = true; oldChild.setAttribute("aria-hidden", "true"); }
+        }
+        for (const bodyNode of Array.from(parsedPage.body.childNodes)) {
+          const importedBody = document.importNode(bodyNode, true);
+          tagApprovedScripts(importedBody);
+          appRoot.appendChild(importedBody);
+        }
+        document.body.appendChild(appRoot);
+        for (const inertScript of Array.from(document.querySelectorAll("script[data-matcha-approved-script]"))) {
           const activeScript = document.createElement("script");
-          for (const attribute of Array.from(inertScript.attributes)) activeScript.setAttribute(attribute.name, attribute.value);
+          for (const attribute of Array.from(inertScript.attributes)) {
+            if (attribute.name !== "data-matcha-approved-script") activeScript.setAttribute(attribute.name, attribute.value);
+          }
           activeScript.textContent = inertScript.textContent;
           inertScript.replaceWith(activeScript);
         }
         let privateSongURL = "";
         const attachPrivateSong = () => {
           if (privateSongURL && typeof window.__setMatchaPrivateSong === "function") window.__setMatchaPrivateSong(privateSongURL);
-        };        decryptFile("song.bin",songNonce,key)
+        };
+        decryptFile("song.bin",songNonce,key)
           .then(buffer => URL.createObjectURL(new Blob([buffer],{type:"video/mp4"})))
           .then(url => {
             privateSongURL = url;
