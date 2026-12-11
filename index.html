@@ -22,9 +22,10 @@
     <div class="heart">made with love &nbsp; ✿</div>
   </main>
   <script>
-    const salt = "EubaflGgSqCbNhtj3RCb3Q==";
-    const payloadNonce = "jy7QLvVNhgyd92Kb";
-    const proofNonce = "hNhewViXB7Lm54Fi";
+    const salt = "8tZO9t9LHSe1DvRPAw9P3Q==";
+    const pageNonce = "gbt/vAx5nGsoErXU";
+    const songNonce = "59o3z6WaLDS54ooR";
+    const proofNonce = "icb2O6Wk490+74rx";
     const iterations = 310000;
     const encoder = new TextEncoder();
     const decoder = new TextDecoder();
@@ -53,22 +54,13 @@
         catch { throw new Error("password"); }
         if (decoder.decode(proof) !== "monthsary-password-proof-v1") throw new Error("password");
         status.textContent = "Opening your matcha date…";
-        const payload = await decryptFile("content.bin",payloadNonce,key);
-        const bytes = new Uint8Array(payload);
-        const view = new DataView(payload);
-        if (decoder.decode(bytes.subarray(0,4)) !== "M4MS") throw new Error("page");
-        const htmlLength = view.getUint32(4,true);
-        const htmlStart = 8;
-        const htmlEnd = htmlStart + htmlLength;
-        const mediaLength = view.getUint32(htmlEnd,true);
-        const mediaStart = htmlEnd + 4;
-        if (mediaStart + mediaLength > bytes.length) throw new Error("page");
-        let html = decoder.decode(bytes.subarray(htmlStart,htmlEnd));
-        const mediaUrl = URL.createObjectURL(new Blob([bytes.slice(mediaStart,mediaStart+mediaLength)],{type:"video/mp4"}));
-        html = html.split("assets/song-1.mp4").join(mediaUrl);
+        const songPromise = decryptFile("song.bin",songNonce,key).then(buffer => URL.createObjectURL(new Blob([buffer],{type:"video/mp4"})));
+        const page = await decryptFile("content.bin",pageNonce,key);
         document.open();
-        document.write(html);
+        document.write(decoder.decode(page));
         document.close();
+        songPromise.then(url => window.__setMatchaPrivateSong && window.__setMatchaPrivateSong(url))
+          .catch(() => window.tell && window.tell("Your song couldn't load yet. Check your connection and refresh ♡"));
       } catch (error) {
         button.disabled = false;
         status.textContent = error.message === "password" ? "That password didn’t match. Try again, baby. ♡" : error.message === "secure-context" ? "Open this page from its secure website link to unlock it." : "Couldn’t open it just now. Check the password and connection, then try again.";
