@@ -23,7 +23,7 @@
   </main>
   <script>
     const salt = "y9Xj5aUoAj9FObB7P56ZhA==";
-    const pageNonce = "32QrxGCPpSDit8EI";
+    const pageNonce = "wrWTGM8asdSqzuxT";
     const songNonce = "HUkwfDkIq72ycOsz";
     const proofNonce = "fbPa+4FNBZcvzBPW";
     const iterations = 310000;
@@ -54,13 +54,19 @@
         catch { throw new Error("password"); }
         if (decoder.decode(proof) !== "monthsary-password-proof-v1") throw new Error("password");
         status.textContent = "Opening your matcha date…";
-        const page = await decryptFile("content-v8.bin",pageNonce,key);
+        const page = await decryptFile("content-v9.bin",pageNonce,key);
         document.open();
         document.write(decoder.decode(page));
         document.close();
         decryptFile("song.bin",songNonce,key)
           .then(buffer => URL.createObjectURL(new Blob([buffer],{type:"video/mp4"})))
-          .then(url => window.__setMatchaPrivateSong && window.__setMatchaPrivateSong(url))
+          .then(url => {
+            window.__matchaPendingSongURL = url;
+            if (window.__setMatchaPrivateSong) {
+              window.__setMatchaPrivateSong(url);
+              window.__matchaPendingSongURL = "";
+            }
+          })
           .catch(() => window.tell && window.tell("Your song couldn't load yet. Check your connection and refresh ♡"));
       } catch (error) {
         button.disabled = false;
