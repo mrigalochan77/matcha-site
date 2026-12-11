@@ -22,10 +22,10 @@
     <div class="heart">made with love &nbsp; ✿</div>
   </main>
   <script>
-    const salt = "8tZO9t9LHSe1DvRPAw9P3Q==";
-    const pageNonce = "gbt/vAx5nGsoErXU";
-    const songNonce = "59o3z6WaLDS54ooR";
-    const proofNonce = "icb2O6Wk490+74rx";
+    const salt = "y9Xj5aUoAj9FObB7P56ZhA==";
+    const pageNonce = "Ysa4rF03Hem9oZ1H";
+    const songNonce = "HUkwfDkIq72ycOsz";
+    const proofNonce = "fbPa+4FNBZcvzBPW";
     const iterations = 310000;
     const encoder = new TextEncoder();
     const decoder = new TextDecoder();
@@ -55,7 +55,7 @@
         if (decoder.decode(proof) !== "monthsary-password-proof-v1") throw new Error("password");
         status.textContent = "Opening your matcha date…";
         const songPromise = decryptFile("song.bin",songNonce,key).then(buffer => URL.createObjectURL(new Blob([buffer],{type:"video/mp4"})));
-        const page = await decryptFile("content.bin",pageNonce,key);
+        const page = await decryptFile("content-v4.bin",pageNonce,key);
         document.open();
         document.write(decoder.decode(page));
         document.close();
