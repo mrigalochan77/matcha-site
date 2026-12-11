@@ -54,12 +54,13 @@
         catch { throw new Error("password"); }
         if (decoder.decode(proof) !== "monthsary-password-proof-v1") throw new Error("password");
         status.textContent = "Opening your matcha date…";
-        const songPromise = decryptFile("song.bin",songNonce,key).then(buffer => URL.createObjectURL(new Blob([buffer],{type:"video/mp4"})));
         const page = await decryptFile("content-v4.bin",pageNonce,key);
         document.open();
         document.write(decoder.decode(page));
         document.close();
-        songPromise.then(url => window.__setMatchaPrivateSong && window.__setMatchaPrivateSong(url))
+        decryptFile("song.bin",songNonce,key)
+          .then(buffer => URL.createObjectURL(new Blob([buffer],{type:"video/mp4"})))
+          .then(url => window.__setMatchaPrivateSong && window.__setMatchaPrivateSong(url))
           .catch(() => window.tell && window.tell("Your song couldn't load yet. Check your connection and refresh ♡"));
       } catch (error) {
         button.disabled = false;
